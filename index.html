@@ -61,7 +61,7 @@ padding:18px;margin:10px 0;font-size:17px;text-align:left}
 
 <div id="page" class="page">
   <h2 id="title"></h2>
-  <p>यह पेज जल्द बनेगा...</p>
+  <div id="txt" style="white-space:pre-wrap;text-align:left;font-size:20px;line-height:1.8;padding:10px"></div>
   <br>
   <button class="back" onclick="goHome()">← वापस</button>
 </div>
@@ -168,5 +168,16 @@ function playVideo(i){
 }
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<script>
+var files = {"संध्या आरती":"aarti.txt","नित्य नियम":"nitya-niyam.txt","भक्ति बोध":"bhakti-bodh.txt","असुर निकंदन रमेणी":"ramaini.txt"};
+function openPage(name){
+  hideAll();
+  document.getElementById("title").innerText = name;
+  document.getElementById("page").style.display = "block";
+  var box = document.getElementById("txt");
+  box.innerText = "लोड हो रहा है...";
+  fetch(files[name] + "?v=" + Date.now()).then(function(r){ if(!r.ok){ throw new Error("x"); } return r.text(); }).then(function(t){ box.innerText = t; }).catch(function(){ box.innerText = "पाठ जल्द जोड़ा जाएगा"; });
+}
+</script>
 </body>
 </html>
