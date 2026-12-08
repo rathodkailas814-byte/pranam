@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रणाम</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;font-family:sans-serif;color:#fff;
+background:linear-gradient(160deg,#ff9933,#8a2be2 60%,#1a0b2e);
+background-attachment:fixed;padding:20px}
+h1{text-align:center;margin:24px 0 6px;font-size:36px}
+.sub{text-align:center;opacity:.85;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:rgba(255,255,255,.18);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.35);border-radius:22px;
+padding:24px 10px;text-align:center;font-size:17px;
+box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card span{display:block;font-size:36px;margin-bottom:8px}
+.page{display:none;text-align:center}
+.page h2{margin:30px 0 10px}
+.back{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+color:#fff;padding:10px 20px;border-radius:14px;font-size:16px;text-decoration:none;display:inline-block}
+.total{font-size:18px;margin:10px 0}
+.tap{width:230px;height:230px;border-radius:50%;margin:20px auto;
+background:rgba(255,255,255,.2);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border:2px solid rgba(255,255,255,.5);
+box-shadow:0 10px 30px rgba(0,0,0,.35);
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+user-select:none}
+.tap:active{transform:scale(.95)}
+.big{font-size:64px;font-weight:bold}
+.small{font-size:15px;opacity:.9}
+.row{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.player{display:none;margin:14px 0}
+.player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+.vitem{background:rgba(255,255,255,.18);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.35);border-radius:18px;
+padding:18px;margin:10px 0;font-size:17px;text-align:left}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <h1>🙏 प्रणाम</h1>
+  <p class="sub">सत्भक्ति का साथी</p>
+  <div class="grid">
+    <div class="card" onclick="openVideos()"><span>🎥</span>सत्संग वीडियो</div>
+    <div class="card" onclick="openJap()"><span>📿</span>नाम जप काउंटर</div>
+    <div class="card" onclick="openPage('भक्ति बोध')"><span>📖</span>भक्ति बोध</div>
+    <div class="card" onclick="openPage('संध्या आरती')"><span>🪔</span>संध्या आरती</div>
+    <div class="card" onclick="openPage('असुर निकंदन रमेणी')"><span>🌿</span>असुर निकंदन रमेणी</div>
+    <div class="card" onclick="openPage('नित्य नियम')"><span>🕉️</span>नित्य नियम</div>
+  </div>
+</div>
+
+<div id="page" class="page">
+  <h2 id="title"></h2>
+  <p>यह पेज जल्द बनेगा...</p>
+  <br>
+  <button class="back" onclick="goHome()">← वापस</button>
+</div>
+
+<div id="jap" class="page">
+  <h2>📿 नाम जप काउंटर</h2>
+  <p class="total">पूरी मालाएँ: <b id="malas">0</b> &nbsp;|&nbsp; कुल जप: <b id="total">0</b></p>
+  <div class="tap" onclick="addJap()">
+    <div class="big" id="cur">0</div>
+    <div class="small">/ 108 &nbsp; दबाओ</div>
+  </div>
+  <div class="row">
+    <button class="back" onclick="resetJap()">🔄 रीसेट</button>
+    <button class="back" onclick="goHome()">← वापस</button>
+  </div>
+</div>
+
+<div id="vid" class="page">
+  <h2>🎥 सत्संग वीडियो</h2>
+  <div class="player" id="player">
+    <iframe id="frame" src="" allowfullscreen
+      allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    <div class="row">
+      <a class="back" id="ytlink" href="#" target="_blank">▶ YouTube पर खोलें</a>
+    </div>
+  </div>
+  <div id="vlist"></div>
+  <br>
+  <button class="back" onclick="goHome()">← वापस</button>
+</div>
+
+<script>
+// ===== वीडियो की सूची: नया वीडियो जोड़ने के लिए एक लाइन जोड़ें =====
+var videos = [
+  {t:'सत्संग वीडियो 1', id:'nHK9Eldpq0I'},
+  {t:'सत्संग वीडियो 2', id:'8UDNHWwzsVc'},
+  {t:'सत्संग वीडियो 3', id:'xEce4pGmGQA'},
+  {t:'सत्संग वीडियो 4', id:'_gm-NcYHCls'},
+  {t:'सत्संग वीडियो 5', id:'F0VPL-SWHUE'},
+  {t:'सत्संग वीडियो 6', id:'PioAYDK880A'}
+];
+
+var count = 0;
+try { count = parseInt(localStorage.getItem('japCount')) || 0; } catch(e) {}
+
+function hideAll(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('page').style.display='none';
+  document.getElementById('jap').style.display='none';
+  document.getElementById('vid').style.display='none';
+  document.getElementById('frame').src='';
+  document.getElementById('player').style.display='none';
+}
+function openPage(name){
+  hideAll();
+  document.getElementById('title').innerText=name;
+  document.getElementById('page').style.display='block';
+}
+function goHome(){
+  hideAll();
+  document.getElementById('home').style.display='block';
+}
+function showJap(){
+  document.getElementById('cur').innerText = count % 108;
+  document.getElementById('malas').innerText = Math.floor(count / 108);
+  document.getElementById('total').innerText = count;
+}
+function openJap(){
+  hideAll();
+  document.getElementById('jap').style.display='block';
+  showJap();
+}
+function addJap(){
+  count = count + 1;
+  try { localStorage.setItem('japCount', count); } catch(e) {}
+  if (navigator.vibrate) {
+    if (count % 108 === 0) { navigator.vibrate([200,100,200]); }
+    else { navigator.vibrate(30); }
+  }
+  showJap();
+}
+function resetJap(){
+  if (confirm('गिनती 0 करनी है?')) {
+    count = 0;
+    try { localStorage.setItem('japCount', 0); } catch(e) {}
+    showJap();
+  }
+}
+function openVideos(){
+  hideAll();
+  document.getElementById('vid').style.display='block';
+  var html = '';
+  for (var i = 0; i < videos.length; i++) {
+    html += '<div class="vitem" onclick="playVideo(' + i + ')">▶ ' + videos[i].t + '</div>';
+  }
+  document.getElementById('vlist').innerHTML = html;
+}
+function playVideo(i){
+  var id = videos[i].id;
+  document.getElementById('frame').src = 'https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1';
+  document.getElementById('ytlink').href = 'https://youtu.be/' + id;
+  document.getElementById('player').style.display='block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
