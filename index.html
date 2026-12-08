@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>प्रणाम</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff9933">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;font-family:sans-serif;color:#fff;
@@ -165,5 +167,6 @@ function playVideo(i){
   window.scrollTo(0,0);
 }
 </script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
 </body>
 </html>
