@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;font-family:sans-serif;color:#fff;
 background:linear-gradient(170deg,#1b0f5e 0%,#3a1c9c 40%,#7b2fd6 75%,#ff8a3d 140%);
-background-attachment:fixed;padding:16px 16px 40px}
+background-attachment:fixed;padding:16px 16px 110px}
 .hero{text-align:center;padding:18px 12px 16px;border-radius:30px;margin-bottom:18px;
 background:rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 border:1px solid rgba(255,255,255,.4);
@@ -67,6 +67,12 @@ border-radius:14px;padding:10px 16px;margin:6px 0}
 .vitem{background:rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:18px;margin:10px 0;
 font-size:17px;text-align:left}
+.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;padding:8px 6px;border-radius:28px;z-index:50;background:rgba(40,20,100,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 2px 8px rgba(255,255,255,.3)}
+.nav div{flex:1;text-align:center;padding:6px 2px;border-radius:20px;font-size:12px;color:#ddd}
+.nav div b{display:block;font-size:22px;margin-bottom:2px}
+.nav div.on{background:linear-gradient(160deg,#ffb037,#e65100);color:#fff;box-shadow:inset 0 2px 8px rgba(255,255,255,.5)}
+.reelbox{margin:0 auto 16px;max-width:340px}
+.reelbox iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:20px}
 </style>
 </head>
 <body>
@@ -128,6 +134,28 @@ font-size:17px;text-align:left}
   <button class="back" onclick="goHome()">← वापस</button>
 </div>
 
+<div id="reel" class="page">
+  <h2>🎬 रील</h2>
+  <div id="rlist"></div>
+  <br>
+  <button class="back" onclick="goHome()">← वापस</button>
+</div>
+
+<div id="seva" class="page">
+  <h2>🤝 सेवा</h2>
+  <div class="btn c3" style="font-size:20px;padding:20px 8px" onclick="shareApp()">📤 ऐप शेयर करें</div>
+  <div id="stxt" style="white-space:pre-wrap;text-align:left;font-size:20px;line-height:1.8;padding:14px"></div>
+  <br>
+  <button class="back" onclick="goHome()">← वापस</button>
+</div>
+
+<div class="nav">
+  <div id="n-home" class="on" onclick="goHome()"><b>🏠</b>होम</div>
+  <div id="n-reel" onclick="openReels()"><b>🎬</b>रील</div>
+  <div id="n-jap" onclick="openJap()"><b>📿</b>काउंटर</div>
+  <div id="n-seva" onclick="openSeva()"><b>🤝</b>सेवा</div>
+</div>
+
 <script>
 var videos = [
   {t:'सत्संग वीडियो 1', id:'nHK9Eldpq0I'},
@@ -144,9 +172,10 @@ try { count = parseInt(localStorage.getItem('japCount')) || 0; } catch(e) {}
 
 function $(id){ return document.getElementById(id); }
 function hideAll(){
-  var ids = ['home','page','jap','vid'];
+  var ids = ['home','page','jap','vid','reel','seva'];
   for (var i = 0; i < ids.length; i++) { $(ids[i]).style.display = 'none'; }
   $('frame').src = '';
+  $('rlist').innerHTML = '';
   $('player').style.display = 'none';
 }
 function goHome(){ hideAll(); $('home').style.display = 'block'; window.scrollTo(0,0); }
@@ -256,6 +285,57 @@ function playVideo(i){
   $('ytlink').href = 'https://youtu.be/' + id;
   $('player').style.display = 'block';
   window.scrollTo(0,0);
+}
+</script>
+<script>
+function setNav(id){
+  var ids = ['n-home','n-reel','n-jap','n-seva'];
+  for (var i = 0; i < ids.length; i++) { $(ids[i]).className = (ids[i] === id) ? 'on' : ''; }
+}
+var _gh = goHome; goHome = function(){ _gh(); setNav('n-home'); };
+var _oj = openJap; openJap = function(){ _oj(); setNav('n-jap'); };
+var _op = openPage; openPage = function(n){ _op(n); setNav(null); };
+var _ov = openVideos; openVideos = function(){ _ov(); setNav(null); };
+
+function ytId(line){
+  var m = line.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/)|[?&]v=)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function openReels(){
+  hideAll(); setNav('n-reel');
+  $('reel').style.display = 'block';
+  var box = $('rlist');
+  box.innerText = 'लोड हो रहा है...';
+  fetch('reels.txt?v=' + Date.now())
+    .then(function(r){ if (!r.ok) { throw new Error('x'); } return r.text(); })
+    .then(function(t){
+      var lines = t.split('\n');
+      var html = '';
+      for (var i = 0; i < lines.length; i++) {
+        var id = ytId(lines[i]);
+        if (id) {
+          html += '<div class="reelbox"><iframe src="https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe></div>';
+        }
+      }
+      box.innerHTML = html || 'रील जल्द जोड़ी जाएँगी';
+    })
+    .catch(function(){ box.innerText = 'रील जल्द जोड़ी जाएँगी'; });
+}
+function openSeva(){
+  hideAll(); setNav('n-seva');
+  $('seva').style.display = 'block';
+  var b = $('stxt');
+  b.innerText = '';
+  fetch('seva.txt?v=' + Date.now())
+    .then(function(r){ if (!r.ok) { throw new Error('x'); } return r.text(); })
+    .then(function(t){ b.innerText = t; })
+    .catch(function(){});
+}
+function shareApp(){
+  var msg = 'ज्ञान सागर - Daily Bhakti ऐप';
+  var url = 'https://rathodkailas814-byte.github.io/pranam/';
+  if (navigator.share) { navigator.share({title: msg, text: msg, url: url}).catch(function(){}); }
+  else { alert(msg + '\n' + url); }
 }
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
