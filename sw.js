@@ -1,5 +1,5 @@
-var CACHE = 'pranam-v1';
-var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './aarti.txt', './nitya-niyam.txt', './bhakti-bodh.txt', './ramaini.txt'];
+var CACHE = 'pranam-v5';
+var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './aarti.txt', './nitya-niyam.txt', './bhakti-bodh.txt', './ramaini.txt', './darshan.txt', './guru.jpg', './kabir.jpg'];
 
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(CACHE).then(function(c) {
