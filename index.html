@@ -144,9 +144,38 @@ font-size:17px;text-align:left}
 <div id="seva" class="page">
   <h2>🤝 सेवा</h2>
   <div class="btn c3" style="font-size:20px;padding:20px 8px" onclick="shareApp()">📤 ऐप शेयर करें</div>
+  <div class="btn c1" style="font-size:20px;padding:20px 8px;margin-top:14px" onclick="openReport()">📝 सेवा रिपोर्ट</div>
   <div id="stxt" style="white-space:pre-wrap;text-align:left;font-size:20px;line-height:1.8;padding:14px"></div>
   <br>
   <button class="back" onclick="goHome()">← वापस</button>
+</div>
+
+<div id="report" class="page">
+  <h2>📝 सेवा रिपोर्ट</h2>
+  <p style="margin-bottom:12px">किस जगह की सेवा की? चुनिए</p>
+  <div class="grid" id="pgrid"></div>
+  <div class="bigcard" style="margin-top:16px"><div>आज की कुल सेवा</div><div class="bignum" id="rtotal">0</div></div>
+  <div class="row3">
+    <button class="mini c2" onclick="shareReport()">📤 रिपोर्ट शेयर</button>
+    <button class="mini c3" onclick="toggleRHist()">🕘 इतिहास</button>
+  </div>
+  <div id="rhist"></div>
+  <br>
+  <button class="back" onclick="openSeva()">← वापस</button>
+</div>
+
+<div id="rplat" class="page">
+  <h2 id="rptitle"></h2>
+  <div class="bigcard"><div>अभी की गिनती</div><div class="bignum" id="rpcount">0</div></div>
+  <div class="btn c5 plus" onclick="rpAdd()">+ 1 जोड़ें</div>
+  <div class="row3">
+    <button class="mini c1" onclick="rpMinus()">− 1</button>
+    <button class="mini c4" onclick="rpZero()">🔄 Reset</button>
+  </div>
+  <div class="btn c3" style="margin-top:12px;font-size:20px;padding:18px 8px" onclick="rpDone()">✅ रिपोर्ट डन</div>
+  <div id="rpmsg" style="margin-top:12px;font-size:18px"></div>
+  <br>
+  <button class="back" onclick="openReport()">← वापस</button>
 </div>
 
 <div class="nav">
@@ -172,7 +201,7 @@ try { count = parseInt(localStorage.getItem('japCount')) || 0; } catch(e) {}
 
 function $(id){ return document.getElementById(id); }
 function hideAll(){
-  var ids = ['home','page','jap','vid','reel','seva'];
+  var ids = ['home','page','jap','vid','reel','seva','report','rplat'];
   for (var i = 0; i < ids.length; i++) { $(ids[i]).style.display = 'none'; }
   $('frame').src = '';
   $('rlist').innerHTML = '';
@@ -336,6 +365,74 @@ function shareApp(){
   var url = 'https://rathodkailas814-byte.github.io/pranam/';
   if (navigator.share) { navigator.share({title: msg, text: msg, url: url}).catch(function(){}); }
   else { alert(msg + '\n' + url); }
+}
+</script>
+<script>
+var PLATS = [
+  {n:'Instagram', e:'📸', c:'linear-gradient(160deg,#f58529,#dd2a7b 50%,#8134af)'},
+  {n:'Facebook', e:'👍', c:'linear-gradient(160deg,#4c8bf5,#1743a8)'},
+  {n:'YouTube', e:'▶️', c:'linear-gradient(160deg,#ff5a5a,#b30000)'},
+  {n:'Twitter (X)', e:'✖️', c:'linear-gradient(160deg,#5a5a6e,#111118)'},
+  {n:'WhatsApp', e:'💬', c:'linear-gradient(160deg,#4cd964,#0a8f3c)'},
+  {n:'Telegram', e:'✈️', c:'linear-gradient(160deg,#4fc3f7,#0277bd)'}
+];
+var rpIdx = 0, rpN = 0;
+function getRep(){ try { return JSON.parse(localStorage.getItem('sevaReports')) || []; } catch(e) { return []; } }
+function saveRep(a){ try { localStorage.setItem('sevaReports', JSON.stringify(a)); } catch(e) {} }
+function todayBy(p){
+  var a = getRep(), t = 0, d = today();
+  for (var i = 0; i < a.length; i++) { if (a[i].d === d && (!p || a[i].p === p)) { t += a[i].n; } }
+  return t;
+}
+function openReport(){
+  hideAll(); setNav('n-seva');
+  $('report').style.display = 'block';
+  var html = '';
+  for (var i = 0; i < PLATS.length; i++) {
+    html += '<div class="btn" style="background:' + PLATS[i].c + '" onclick="openPlat(' + i + ')"><span>' + PLATS[i].e + '</span>' + PLATS[i].n + '<small>आज: ' + todayBy(PLATS[i].n) + '</small></div>';
+  }
+  $('pgrid').innerHTML = html;
+  $('rtotal').innerText = todayBy('');
+  $('rhist').innerHTML = '';
+}
+function openPlat(i){
+  hideAll(); setNav('n-seva');
+  rpIdx = i; rpN = 0;
+  $('rplat').style.display = 'block';
+  $('rptitle').innerText = PLATS[i].e + ' ' + PLATS[i].n + ' सेवा';
+  $('rpcount').innerText = 0;
+  $('rpmsg').innerText = '';
+}
+function rpAdd(){ rpN = rpN + 1; $('rpcount').innerText = rpN; if (navigator.vibrate) { navigator.vibrate(30); } }
+function rpMinus(){ if (rpN > 0) { rpN = rpN - 1; } $('rpcount').innerText = rpN; }
+function rpZero(){ rpN = 0; $('rpcount').innerText = 0; }
+function rpDone(){
+  if (rpN < 1) { $('rpmsg').innerText = 'पहले + दबाकर गिनती जोड़ें'; return; }
+  var a = getRep();
+  a.push({d: today(), p: PLATS[rpIdx].n, n: rpN});
+  saveRep(a);
+  $('rpmsg').innerText = '✅ रिपोर्ट डन! ' + rpN + ' सेवा सेव हो गई';
+  rpN = 0;
+  $('rpcount').innerText = 0;
+  if (navigator.vibrate) { navigator.vibrate([100,60,100]); }
+}
+function toggleRHist(){
+  var h = $('rhist');
+  if (h.innerHTML) { h.innerHTML = ''; return; }
+  var a = getRep().slice(-15).reverse();
+  if (!a.length) { h.innerHTML = '<div class="hrow">अभी कोई रिपोर्ट नहीं</div>'; return; }
+  var html = '';
+  for (var i = 0; i < a.length; i++) {
+    html += '<div class="hrow"><span>' + a[i].d + ' • ' + a[i].p + '</span><b>' + a[i].n + '</b></div>';
+  }
+  h.innerHTML = html;
+}
+function shareReport(){
+  var a = getRep(), d = today(), lines = [];
+  for (var i = 0; i < a.length; i++) { if (a[i].d === d) { lines.push(a[i].p + ': ' + a[i].n); } }
+  if (!lines.length) { alert('आज की कोई रिपोर्ट नहीं है'); return; }
+  var msg = '🙏 आज की सेवा रिपोर्ट (' + d + ')\n' + lines.join('\n') + '\nकुल: ' + todayBy('');
+  if (navigator.share) { navigator.share({text: msg}).catch(function(){}); } else { alert(msg); }
 }
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>

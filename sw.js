@@ -1,4 +1,4 @@
-var CACHE = 'pranam-v6';
+var CACHE = 'pranam-v8';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './aarti.txt', './nitya-niyam.txt', './bhakti-bodh.txt', './ramaini.txt', './darshan.txt', './reels.txt', './seva.txt', './guru.jpg', './kabir.jpg'];
 
 self.addEventListener('install', function(e) {
